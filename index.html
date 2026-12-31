@@ -25,6 +25,96 @@
   <meta name="twitter:description" content="Пиццы, роллы, шаурма, бургеры и комплексные обеды по Жлобину. Открыть магазин в приложении Wildberries.">
   <meta name="twitter:image" content="https://stepanidzegpt-hue.github.io/blasus-wb/logo.jpg">
 
+  <script>
+    (function () {
+      var SELLER_ID = "250272125";
+      var params = new URLSearchParams(window.location.search);
+      var host = params.get("r") === "by" ? "www.wildberries.by" : "www.wildberries.ru";
+
+      var nm = (params.get("nm") || "").trim();
+      if (!/^\d{5,15}$/.test(nm)) {
+        var parts = window.location.pathname.split("/").filter(Boolean);
+        var last = parts.length ? parts[parts.length - 1] : "";
+        nm = /^\d{5,15}$/.test(last) ? last : "";
+      }
+
+      var hasProduct = Boolean(nm);
+      var wbPath = hasProduct ? "/catalog/" + nm + "/detail.aspx" : "/seller/" + SELLER_ID;
+      var webUrl = "https://" + host + wbPath;
+      var androidIntentUrl =
+        "intent://" +
+        host +
+        wbPath +
+        "#Intent;scheme=https;package=com.wildberries.ru;S.browser_fallback_url=" +
+        encodeURIComponent(webUrl) +
+        ";end";
+      var safariSchemeUrl = "x-safari-https://" + host + wbPath;
+      var igExtUrl = "instagram://extbrowser/?url=" + encodeURIComponent(webUrl);
+      var threadsExtUrl = "barcelona://extbrowser/?url=" + encodeURIComponent(webUrl);
+
+      var ua = navigator.userAgent || "";
+      var isAndroid = /Android/i.test(ua);
+      var isIOS =
+        /iPhone|iPad|iPod/i.test(ua) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      var isThreads = /Barcelona/i.test(ua);
+      var isInstagram = !isThreads && /Instagram/i.test(ua);
+      var isFacebook = /FBAN|FBAV|FB_IAB/i.test(ua);
+      var isTelegram = /Telegram/i.test(ua);
+      var isWhatsApp = /WhatsApp/i.test(ua);
+      var isOtherInApp = /TikTok|BytedanceWebview|VKClient|Viber|Line|Snapchat|LinkedInApp/i.test(ua);
+      var isInApp = isThreads || isInstagram || isFacebook || isTelegram || isWhatsApp || isOtherInApp;
+      var isDebug = params.get("debug") === "1";
+
+      window.__BLASUS_WB = {
+        sellerId: SELLER_ID,
+        host: host,
+        nm: nm,
+        hasProduct: hasProduct,
+        wbPath: wbPath,
+        webUrl: webUrl,
+        androidIntentUrl: androidIntentUrl,
+        safariSchemeUrl: safariSchemeUrl,
+        igExtUrl: igExtUrl,
+        threadsExtUrl: threadsExtUrl,
+        ua: ua,
+        isAndroid: isAndroid,
+        isIOS: isIOS,
+        isThreads: isThreads,
+        isInstagram: isInstagram,
+        isFacebook: isFacebook,
+        isTelegram: isTelegram,
+        isWhatsApp: isWhatsApp,
+        isOtherInApp: isOtherInApp,
+        isInApp: isInApp,
+        isDebug: isDebug
+      };
+
+      if (isIOS && (isThreads || isInstagram || isTelegram || isWhatsApp)) {
+        var escaped = false;
+        try {
+          escaped = sessionStorage.getItem("wb_ios_escape") === "1";
+        } catch (e) {
+          escaped = false;
+        }
+        if (!escaped) {
+          var metaTarget = isThreads
+            ? threadsExtUrl
+            : isInstagram
+              ? igExtUrl
+              : safariSchemeUrl;
+          try {
+            sessionStorage.setItem("wb_ios_escape", "1");
+          } catch (e) {
+            // ignore storage errors in restricted webviews
+          }
+          var safeTarget = metaTarget.replace(/"/g, "&quot;");
+          document.write('<meta http-equiv="refresh" content="0;url=' + safeTarget + '">');
+        }
+      }
+    })();
+  </script>
+
   <style>
     :root {
       color-scheme: dark;
@@ -176,6 +266,33 @@
       box-shadow: 0 6px 16px rgba(203, 17, 171, 0.28);
     }
 
+    .btn-outline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 46px;
+      margin-top: 10px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .btn-outline[hidden] {
+      display: none;
+    }
+
+    .btn-outline:active {
+      transform: scale(0.98);
+      opacity: 0.85;
+    }
+
     .btn-secondary {
       display: inline-block;
       margin-top: 14px;
@@ -212,6 +329,24 @@
       color: #ffffff;
     }
 
+    .debug {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #c8c8d8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      text-align: left;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .debug[hidden] {
+      display: none;
+    }
+
     .footer {
       margin-top: 22px;
       padding-top: 14px;
@@ -236,75 +371,52 @@
       <span id="status-text">Нажмите кнопку ниже, чтобы перейти в приложение WB</span>
     </p>
 
-    <a id="open-app" class="btn-primary" href="https://www.wildberries.by/seller/250272125" rel="noopener">
+    <a id="open-app" class="btn-primary" href="https://www.wildberries.ru/seller/250272125" rel="noopener">
       Открыть в приложении Wildberries
     </a>
 
-    <a id="open-web" class="btn-secondary" href="https://www.wildberries.by/seller/250272125" rel="noopener">
-      Открыть на сайте wildberries.by
+    <a id="open-safari" class="btn-outline" href="https://www.wildberries.ru/seller/250272125" rel="noopener" hidden>
+      Открыть через Safari
+    </a>
+
+    <a id="open-web" class="btn-secondary" href="https://www.wildberries.ru/seller/250272125" rel="noopener">
+      Открыть на сайте wildberries.ru
     </a>
 
     <div id="ios-hint" class="hint" hidden>
-      Если открылся сайт вместо приложения — нажмите <strong>⋯</strong> вверху справа →
-      <strong>«Открыть в браузере»</strong> (Safari) или кнопку <strong>«Открыть»</strong>
-      вверху страницы Wildberries.
+      Если Instagram оставил вас внутри браузера — нажмите <strong>⋯</strong> вверху справа →
+      <strong>«Открыть во внешнем браузере»</strong> (Safari). В Safari приложение Wildberries
+      откроется автоматически.
     </div>
+
+    <pre id="debug-box" class="debug" hidden></pre>
 
     <footer class="footer">г. Жлобин, ул. Урицкого, 31</footer>
   </main>
 
   <script>
     (function () {
-      var SELLER_ID = "250272125";
-      var params = new URLSearchParams(window.location.search);
-      var host = params.get("r") === "ru" ? "www.wildberries.ru" : "www.wildberries.by";
-
-      var nm = (params.get("nm") || "").trim();
-      if (!/^\d{5,15}$/.test(nm)) {
-        var parts = window.location.pathname.split("/").filter(Boolean);
-        var last = parts.length ? parts[parts.length - 1] : "";
-        nm = /^\d{5,15}$/.test(last) ? last : "";
-      }
-
-      var hasProduct = Boolean(nm);
-      var wbPath = hasProduct ? "/catalog/" + nm + "/detail.aspx" : "/seller/" + SELLER_ID;
-      var webUrl = "https://" + host + wbPath;
-      var androidIntentUrl =
-        "intent://" +
-        host +
-        wbPath +
-        "#Intent;scheme=https;package=com.wildberries.ru;S.browser_fallback_url=" +
-        encodeURIComponent(webUrl) +
-        ";end";
-
+      var cfg = window.__BLASUS_WB;
       var openAppBtn = document.getElementById("open-app");
+      var openSafariBtn = document.getElementById("open-safari");
       var openWebBtn = document.getElementById("open-web");
       var statusText = document.getElementById("status-text");
       var statusSpinner = document.getElementById("status-spinner");
       var iosHint = document.getElementById("ios-hint");
+      var debugBox = document.getElementById("debug-box");
 
-      if (hasProduct) {
+      if (cfg.hasProduct) {
         document.title = "Товар BLASUS БИСТРО на Wildberries";
         document.getElementById("page-subtitle").textContent =
-          "Карточка товара · артикул WB " + nm;
+          "Карточка товара · артикул WB " + cfg.nm;
         openAppBtn.textContent = "Открыть товар в приложении WB";
       }
 
-      openWebBtn.href = webUrl;
-      openWebBtn.textContent = "Открыть на сайте " + host.replace(/^www\./, "");
+      openWebBtn.href = cfg.webUrl;
+      openWebBtn.textContent = "Открыть на сайте " + cfg.host.replace(/^www\./, "");
 
-      var ua = navigator.userAgent || "";
-      var isAndroid = /Android/i.test(ua);
-      var isIOS =
-        /iPhone|iPad|iPod/i.test(ua) ||
-        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-      var isInApp =
-        /Instagram|FBAN|FBAV|FB_IAB|TikTok|BytedanceWebview|Telegram|VKClient|Viber|WhatsApp/i.test(
-          ua
-        );
-
-      if (isAndroid) {
-        openAppBtn.href = androidIntentUrl;
+      if (cfg.isAndroid) {
+        openAppBtn.href = cfg.androidIntentUrl;
         statusText.textContent = "Открываем приложение Wildberries…";
         statusSpinner.hidden = false;
 
@@ -319,7 +431,7 @@
         if (!tried) {
           setTimeout(function () {
             if (document.visibilityState !== "hidden") {
-              window.location.href = androidIntentUrl;
+              window.location.href = cfg.androidIntentUrl;
             }
           }, 150);
           setTimeout(function () {
@@ -332,23 +444,58 @@
           statusText.textContent =
             "Нажмите кнопку ниже, чтобы снова открыть Wildberries";
         }
-      } else if (isIOS) {
-        openAppBtn.href = webUrl;
+      } else if (cfg.isIOS) {
         statusSpinner.hidden = true;
-        statusText.textContent =
-          "Нажмите кнопку ниже, чтобы перейти в приложение WB";
-        if (isInApp) {
+        if (cfg.isThreads) {
+          openAppBtn.href = cfg.threadsExtUrl;
+          openSafariBtn.href = cfg.safariSchemeUrl;
+          openSafariBtn.hidden = false;
+          iosHint.hidden = false;
+          statusText.textContent = "Нажмите «Открыть» в запросе Threads или кнопку ниже";
+        } else if (cfg.isInstagram) {
+          openAppBtn.href = cfg.igExtUrl;
+          openSafariBtn.href = cfg.safariSchemeUrl;
+          openSafariBtn.hidden = false;
+          iosHint.hidden = false;
+          statusText.textContent = "Нажмите «Открыть» во всплывающем окне или кнопку ниже";
+        } else if (cfg.isFacebook || cfg.isTelegram || cfg.isWhatsApp || cfg.isOtherInApp) {
+          openAppBtn.href = cfg.safariSchemeUrl;
+          iosHint.hidden = false;
+          statusText.textContent = "Нажмите кнопку ниже, чтобы перейти в приложение WB";
+        } else {
+          openAppBtn.href = cfg.webUrl;
+          statusText.textContent = "Нажмите кнопку ниже, чтобы открыть приложение WB";
+          iosHint.textContent =
+            "Если iPhone открывает сайт вместо приложения, удерживайте кнопку выше и выберите «Открыть в Wildberries».";
           iosHint.hidden = false;
         }
       } else {
-        openAppBtn.href = webUrl;
+        openAppBtn.href = cfg.webUrl;
         statusSpinner.hidden = false;
-        statusText.textContent = hasProduct
+        statusText.textContent = cfg.hasProduct
           ? "Переходим к товару BLASUS БИСТРО на Wildberries…"
           : "Переходим в магазин BLASUS БИСТРО на Wildberries…";
         setTimeout(function () {
-          window.location.replace(webUrl);
+          window.location.replace(cfg.webUrl);
         }, 300);
+      }
+
+      if (cfg.isDebug) {
+        debugBox.hidden = false;
+        debugBox.textContent =
+          "host: " + cfg.host + "\n" +
+          "webUrl: " + cfg.webUrl + "\n" +
+          "open-app href: " + openAppBtn.href + "\n" +
+          "open-safari href: " + (openSafariBtn.hidden ? "(hidden)" : openSafariBtn.href) + "\n" +
+          "flags: android=" + cfg.isAndroid +
+          " ios=" + cfg.isIOS +
+          " ig=" + cfg.isInstagram +
+          " threads=" + cfg.isThreads +
+          " fb=" + cfg.isFacebook +
+          " tg=" + cfg.isTelegram +
+          " wa=" + cfg.isWhatsApp +
+          " otherInApp=" + cfg.isOtherInApp + "\n" +
+          "ua: " + cfg.ua;
       }
     })();
   </script>
