@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#141418">
+  <meta name="robots" content="noindex, follow">
+  <title>BLASUS БИСТРО на Wildberries</title>
+  <meta name="description" content="Пиццы, роллы, шаурма, бургеры и комплексные обеды по Жлобину. Открыть магазин в приложении Wildberries.">
+  <link rel="icon" type="image/png" href="./icon.png">
+  <link rel="apple-touch-icon" href="./icon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_BY">
+  <meta property="og:site_name" content="BLASUS БИСТРО">
+  <meta property="og:title" content="BLASUS БИСТРО — доставка еды на Wildberries">
+  <meta property="og:description" content="Пиццы, роллы, шаурма, бургеры и комплексные обеды по Жлобину. Открыть магазин в приложении Wildberries.">
+  <meta property="og:url" content="https://stepanidzegpt-hue.github.io/blasus-wb/">
+  <meta property="og:image" content="https://stepanidzegpt-hue.github.io/blasus-wb/logo.jpg">
+  <meta property="og:image:width" content="600">
+  <meta property="og:image:height" content="600">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BLASUS БИСТРО — доставка еды на Wildberries">
+  <meta name="twitter:description" content="Пиццы, роллы, шаурма, бургеры и комплексные обеды по Жлобину. Открыть магазин в приложении Wildberries.">
+  <meta name="twitter:image" content="https://stepanidzegpt-hue.github.io/blasus-wb/logo.jpg">
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f0f13;
+      --bg-glow: rgba(203, 17, 171, 0.22);
+      --card: rgba(24, 24, 31, 0.92);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text: #f5f5f7;
+      --muted: #a6a6b5;
+      --subtle: #7e7e8f;
+      --wb-a: #cb11ab;
+      --wb-b: #7b1fa2;
+      --hint-bg: rgba(255, 255, 255, 0.05);
+      --hint-border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(640px 420px at 50% -10%, var(--bg-glow), transparent 65%),
+        radial-gradient(480px 360px at 85% 95%, rgba(123, 31, 162, 0.16), transparent 70%),
+        var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+      line-height: 1.45;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      padding: 32px 24px 24px;
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .logo-wrap {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 20px;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      background: #141418;
+    }
+
+    .logo {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #f3c6eb;
+      background: rgba(203, 17, 171, 0.16);
+      border: 1px solid rgba(203, 17, 171, 0.34);
+      border-radius: 999px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      margin: 0 0 22px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .status {
+      min-height: 20px;
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #e96bd4;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    .spinner[hidden] {
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .btn-primary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 56px;
+      padding: 14px 20px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--wb-a) 0%, var(--wb-b) 100%);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      box-shadow: 0 10px 26px rgba(203, 17, 171, 0.36);
+      transition: transform 0.12s ease, opacity 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+      opacity: 0.92;
+      box-shadow: 0 6px 16px rgba(203, 17, 171, 0.28);
+    }
+
+    .btn-secondary {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 6px 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: rgba(166, 166, 181, 0.45);
+    }
+
+    .btn-secondary:active {
+      opacity: 0.75;
+    }
+
+    .hint {
+      margin-top: 18px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--hint-bg);
+      border: 1px solid var(--hint-border);
+      font-size: 12.5px;
+      color: #d6d6e0;
+      text-align: left;
+      line-height: 1.5;
+    }
+
+    .hint[hidden] {
+      display: none;
+    }
+
+    .hint strong {
+      color: #ffffff;
+    }
+
+    .footer {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 12px;
+      color: var(--subtle);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo-wrap">
+      <img class="logo" src="./logo.jpg" alt="BLASUS БИСТРО" width="112" height="112">
+    </div>
+
+    <div class="badge" id="badge-text">Доставка еды по Жлобину · 11:00–23:00</div>
+    <h1 id="page-title">BLASUS БИСТРО</h1>
+    <p class="subtitle" id="page-subtitle">Пиццы • Роллы • Шаурма • Бургеры • Обеды 12:00–16:00</p>
+
+    <p class="status" id="status-line">
+      <span class="spinner" id="status-spinner" hidden></span>
+      <span id="status-text">Нажмите кнопку ниже, чтобы перейти в приложение WB</span>
+    </p>
+
+    <a id="open-app" class="btn-primary" href="https://www.wildberries.by/seller/250272125" rel="noopener">
+      Открыть в приложении Wildberries
+    </a>
+
+    <a id="open-web" class="btn-secondary" href="https://www.wildberries.by/seller/250272125" rel="noopener">
+      Открыть на сайте wildberries.by
+    </a>
+
+    <div id="ios-hint" class="hint" hidden>
+      Если открылся сайт вместо приложения — нажмите <strong>⋯</strong> вверху справа →
+      <strong>«Открыть в браузере»</strong> (Safari) или кнопку <strong>«Открыть»</strong>
+      вверху страницы Wildberries.
+    </div>
+
+    <footer class="footer">г. Жлобин, ул. Урицкого, 31</footer>
+  </main>
+
+  <script>
+    (function () {
+      var SELLER_ID = "250272125";
+      var params = new URLSearchParams(window.location.search);
+      var host = params.get("r") === "ru" ? "www.wildberries.ru" : "www.wildberries.by";
+
+      var nm = (params.get("nm") || "").trim();
+      if (!/^\d{5,15}$/.test(nm)) {
+        var parts = window.location.pathname.split("/").filter(Boolean);
+        var last = parts.length ? parts[parts.length - 1] : "";
+        nm = /^\d{5,15}$/.test(last) ? last : "";
+      }
+
+      var hasProduct = Boolean(nm);
+      var wbPath = hasProduct ? "/catalog/" + nm + "/detail.aspx" : "/seller/" + SELLER_ID;
+      var webUrl = "https://" + host + wbPath;
+      var androidIntentUrl =
+        "intent://" +
+        host +
+        wbPath +
+        "#Intent;scheme=https;package=com.wildberries.ru;S.browser_fallback_url=" +
+        encodeURIComponent(webUrl) +
+        ";end";
+
+      var openAppBtn = document.getElementById("open-app");
+      var openWebBtn = document.getElementById("open-web");
+      var statusText = document.getElementById("status-text");
+      var statusSpinner = document.getElementById("status-spinner");
+      var iosHint = document.getElementById("ios-hint");
+
+      if (hasProduct) {
+        document.title = "Товар BLASUS БИСТРО на Wildberries";
+        document.getElementById("page-subtitle").textContent =
+          "Карточка товара · артикул WB " + nm;
+        openAppBtn.textContent = "Открыть товар в приложении WB";
+      }
+
+      openWebBtn.href = webUrl;
+      openWebBtn.textContent = "Открыть на сайте " + host.replace(/^www\./, "");
+
+      var ua = navigator.userAgent || "";
+      var isAndroid = /Android/i.test(ua);
+      var isIOS =
+        /iPhone|iPad|iPod/i.test(ua) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      var isInApp =
+        /Instagram|FBAN|FBAV|FB_IAB|TikTok|BytedanceWebview|Telegram|VKClient|Viber|WhatsApp/i.test(
+          ua
+        );
+
+      if (isAndroid) {
+        openAppBtn.href = androidIntentUrl;
+        statusText.textContent = "Открываем приложение Wildberries…";
+        statusSpinner.hidden = false;
+
+        var tried = false;
+        try {
+          tried = sessionStorage.getItem("wb_auto_tried") === "1";
+          if (!tried) sessionStorage.setItem("wb_auto_tried", "1");
+        } catch (e) {
+          tried = false;
+        }
+
+        if (!tried) {
+          setTimeout(function () {
+            if (document.visibilityState !== "hidden") {
+              window.location.href = androidIntentUrl;
+            }
+          }, 150);
+          setTimeout(function () {
+            statusSpinner.hidden = true;
+            statusText.textContent =
+              "Если приложение не открылось — нажмите кнопку ниже";
+          }, 2200);
+        } else {
+          statusSpinner.hidden = true;
+          statusText.textContent =
+            "Нажмите кнопку ниже, чтобы снова открыть Wildberries";
+        }
+      } else if (isIOS) {
+        openAppBtn.href = webUrl;
+        statusSpinner.hidden = true;
+        statusText.textContent =
+          "Нажмите кнопку ниже, чтобы перейти в приложение WB";
+        if (isInApp) {
+          iosHint.hidden = false;
+        }
+      } else {
+        openAppBtn.href = webUrl;
+        statusSpinner.hidden = false;
+        statusText.textContent = hasProduct
+          ? "Переходим к товару BLASUS БИСТРО на Wildberries…"
+          : "Переходим в магазин BLASUS БИСТРО на Wildberries…";
+        setTimeout(function () {
+          window.location.replace(webUrl);
+        }, 300);
+      }
+    })();
+  </script>
+</body>
+</html>
