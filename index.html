@@ -29,7 +29,9 @@
     (function () {
       var SELLER_ID = "250272125";
       var params = new URLSearchParams(window.location.search);
-      var host = params.get("r") === "by" ? "www.wildberries.by" : "www.wildberries.ru";
+      var isRu = params.get("r") === "ru";
+      var isDebug = params.get("debug") === "1";
+      var host = isRu ? "www.wildberries.ru" : "www.wildberries.by";
 
       var nm = (params.get("nm") || "").trim();
       if (!/^\d{5,15}$/.test(nm)) {
@@ -48,15 +50,26 @@
         "#Intent;scheme=https;package=com.wildberries.ru;S.browser_fallback_url=" +
         encodeURIComponent(webUrl) +
         ";end";
-      var safariSchemeUrl = "x-safari-https://" + host + wbPath;
+
+      var selfQuery = [];
+      if (isRu) selfQuery.push("r=ru");
+      if (isDebug) selfQuery.push("debug=1");
+      var selfUrl =
+        "https://stepanidzegpt-hue.github.io/blasus-wb/" +
+        (nm ? nm : "") +
+        (selfQuery.length ? "?" + selfQuery.join("&") : "");
+      var safariSelfUrl = "x-safari-https://" + selfUrl.replace(/^https:\/\//, "");
+
       var igExtUrl = "instagram://extbrowser/?url=" + encodeURIComponent(webUrl);
       var threadsExtUrl = "barcelona://extbrowser/?url=" + encodeURIComponent(webUrl);
 
       var ua = navigator.userAgent || "";
+      var platform = navigator.platform || "";
+      var maxTouchPoints = navigator.maxTouchPoints || 0;
       var isAndroid = /Android/i.test(ua);
       var isIOS =
         /iPhone|iPad|iPod/i.test(ua) ||
-        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        (platform === "MacIntel" && maxTouchPoints > 1);
       var isThreads = /Barcelona/i.test(ua);
       var isInstagram = !isThreads && /Instagram/i.test(ua);
       var isFacebook = /FBAN|FBAV|FB_IAB/i.test(ua);
@@ -64,7 +77,6 @@
       var isWhatsApp = /WhatsApp/i.test(ua);
       var isOtherInApp = /TikTok|BytedanceWebview|VKClient|Viber|Line|Snapchat|LinkedInApp/i.test(ua);
       var isInApp = isThreads || isInstagram || isFacebook || isTelegram || isWhatsApp || isOtherInApp;
-      var isDebug = params.get("debug") === "1";
 
       window.__BLASUS_WB = {
         sellerId: SELLER_ID,
@@ -74,10 +86,13 @@
         wbPath: wbPath,
         webUrl: webUrl,
         androidIntentUrl: androidIntentUrl,
-        safariSchemeUrl: safariSchemeUrl,
+        selfUrl: selfUrl,
+        safariSelfUrl: safariSelfUrl,
         igExtUrl: igExtUrl,
         threadsExtUrl: threadsExtUrl,
         ua: ua,
+        platform: platform,
+        maxTouchPoints: maxTouchPoints,
         isAndroid: isAndroid,
         isIOS: isIOS,
         isThreads: isThreads,
@@ -90,7 +105,7 @@
         isDebug: isDebug
       };
 
-      if (isIOS && (isThreads || isInstagram || isTelegram || isWhatsApp)) {
+      if (isIOS && (isThreads || isInstagram)) {
         var escaped = false;
         try {
           escaped = sessionStorage.getItem("wb_ios_escape") === "1";
@@ -98,11 +113,7 @@
           escaped = false;
         }
         if (!escaped) {
-          var metaTarget = isThreads
-            ? threadsExtUrl
-            : isInstagram
-              ? igExtUrl
-              : safariSchemeUrl;
+          var metaTarget = isThreads ? threadsExtUrl : igExtUrl;
           try {
             sessionStorage.setItem("wb_ios_escape", "1");
           } catch (e) {
@@ -257,12 +268,11 @@
       font-weight: 700;
       letter-spacing: -0.01em;
       box-shadow: 0 10px 26px rgba(203, 17, 171, 0.36);
-      transition: transform 0.12s ease, opacity 0.12s ease, box-shadow 0.12s ease;
+      transition: opacity 0.12s ease, box-shadow 0.12s ease;
     }
 
     .btn-primary:active {
-      transform: scale(0.98);
-      opacity: 0.92;
+      opacity: 0.88;
       box-shadow: 0 6px 16px rgba(203, 17, 171, 0.28);
     }
 
@@ -281,7 +291,7 @@
       text-decoration: none;
       font-size: 14px;
       font-weight: 600;
-      transition: transform 0.12s ease, opacity 0.12s ease;
+      transition: opacity 0.12s ease;
     }
 
     .btn-outline[hidden] {
@@ -289,8 +299,7 @@
     }
 
     .btn-outline:active {
-      transform: scale(0.98);
-      opacity: 0.85;
+      opacity: 0.78;
     }
 
     .btn-secondary {
@@ -371,16 +380,16 @@
       <span id="status-text">Нажмите кнопку ниже, чтобы перейти в приложение WB</span>
     </p>
 
-    <a id="open-app" class="btn-primary" href="https://www.wildberries.ru/seller/250272125" rel="noopener">
+    <a id="open-app" class="btn-primary" href="https://www.wildberries.by/seller/250272125">
       Открыть в приложении Wildberries
     </a>
 
-    <a id="open-safari" class="btn-outline" href="https://www.wildberries.ru/seller/250272125" rel="noopener" hidden>
-      Открыть через Safari
+    <a id="open-safari" class="btn-outline" href="https://stepanidzegpt-hue.github.io/blasus-wb/" hidden>
+      Открыть в Safari → приложение WB
     </a>
 
-    <a id="open-web" class="btn-secondary" href="https://www.wildberries.ru/seller/250272125" rel="noopener">
-      Открыть на сайте wildberries.ru
+    <a id="open-web" class="btn-secondary" href="https://www.wildberries.by/seller/250272125">
+      Открыть на сайте wildberries.by
     </a>
 
     <div id="ios-hint" class="hint" hidden>
@@ -448,26 +457,30 @@
         statusSpinner.hidden = true;
         if (cfg.isThreads) {
           openAppBtn.href = cfg.threadsExtUrl;
-          openSafariBtn.href = cfg.safariSchemeUrl;
+          openSafariBtn.href = cfg.safariSelfUrl;
+          openSafariBtn.textContent = "Открыть в Safari → приложение WB";
           openSafariBtn.hidden = false;
           iosHint.hidden = false;
           statusText.textContent = "Нажмите «Открыть» в запросе Threads или кнопку ниже";
         } else if (cfg.isInstagram) {
           openAppBtn.href = cfg.igExtUrl;
-          openSafariBtn.href = cfg.safariSchemeUrl;
+          openSafariBtn.href = cfg.safariSelfUrl;
+          openSafariBtn.textContent = "Открыть в Safari → приложение WB";
           openSafariBtn.hidden = false;
           iosHint.hidden = false;
           statusText.textContent = "Нажмите «Открыть» во всплывающем окне или кнопку ниже";
         } else if (cfg.isFacebook || cfg.isTelegram || cfg.isWhatsApp || cfg.isOtherInApp) {
-          openAppBtn.href = cfg.safariSchemeUrl;
+          openAppBtn.href = cfg.webUrl;
+          openSafariBtn.href = cfg.safariSelfUrl;
+          openSafariBtn.textContent = "Открыть через Safari";
+          openSafariBtn.hidden = false;
           iosHint.hidden = false;
           statusText.textContent = "Нажмите кнопку ниже, чтобы перейти в приложение WB";
         } else {
           openAppBtn.href = cfg.webUrl;
+          openSafariBtn.hidden = true;
+          iosHint.hidden = true;
           statusText.textContent = "Нажмите кнопку ниже, чтобы открыть приложение WB";
-          iosHint.textContent =
-            "Если iPhone открывает сайт вместо приложения, удерживайте кнопку выше и выберите «Открыть в Wildberries».";
-          iosHint.hidden = false;
         }
       } else {
         openAppBtn.href = cfg.webUrl;
@@ -487,6 +500,9 @@
           "webUrl: " + cfg.webUrl + "\n" +
           "open-app href: " + openAppBtn.href + "\n" +
           "open-safari href: " + (openSafariBtn.hidden ? "(hidden)" : openSafariBtn.href) + "\n" +
+          "open-web href: " + openWebBtn.href + "\n" +
+          "platform: " + cfg.platform + "\n" +
+          "maxTouchPoints: " + cfg.maxTouchPoints + "\n" +
           "flags: android=" + cfg.isAndroid +
           " ios=" + cfg.isIOS +
           " ig=" + cfg.isInstagram +
